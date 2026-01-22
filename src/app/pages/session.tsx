@@ -90,7 +90,9 @@ export default function SessionView(props: SessionViewProps) {
     props.messages.length;
     props.todos.length;
     showAnticipatoryCursor();
-    messagesEndEl?.scrollIntoView({ behavior: "smooth" });
+    // Scroll to the anchor point (after messages, before artifacts)
+    // This ensures messages are visible but artifacts are off-screen
+    messagesEndEl?.scrollIntoView({ behavior: "smooth", block: "end" });
   });
 
   const realTodos = createMemo(() => props.todos.filter((todo) => todo.content.trim()));
@@ -468,6 +470,9 @@ export default function SessionView(props: SessionViewProps) {
                 </div>
               </Show>
 
+              {/* Scroll anchor: positioned after messages, before artifacts */}
+              <div ref={(el) => (messagesEndEl = el)} class="h-1" />
+
               <For each={props.artifacts}>
                 {(artifact) => (
                   <div class="rounded-2xl border border-gray-6 bg-gray-1/60 p-4 flex items-center justify-between">
@@ -486,8 +491,6 @@ export default function SessionView(props: SessionViewProps) {
                   </div>
                 )}
               </For>
-
-              <div ref={(el) => (messagesEndEl = el)} />
             </div>
           </div>
 
